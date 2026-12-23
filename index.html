@@ -81,6 +81,7 @@ void main(){
  float hd=texture2D(uS,uv-vec2(0.,uTexel.y)).r;
  float hu=texture2D(uS,uv+vec2(0.,uTexel.y)).r;
  float hW=h+((hl+hr+hd+hu)*.5-s.a-h)*uWave;
+ hW=mix(hW,(hl+hr+hd+hu)*.25,.055);
  vec2 uvb=clamp(uv-v*uDtv,uTexel,1.-uTexel);
  float hA=texture2D(uS,uvb).r;
  h=mix(hW,hA,uAdv);
@@ -118,9 +119,9 @@ void main(){
   v+=(r>1e-5?(uv-e.xy)/r:vec2(0.))*band*.2;
  }
  v+=vec2(sin(uv.y*7.+uTime*.5),sin(uv.x*5.4-uTime*.4+1.7))*uAmb*.0001;
- float sp=length(v);if(sp>.32){v*=.32/sp;}
+ float sp=length(v);if(sp>.25){v*=.25/sp;}
  v*=uDampV;
- h=clamp(h,-1.4,1.4);
+ h=clamp(h,-.9,.9);
  float ed=smoothstep(0.,.05,uv.x)*smoothstep(0.,.05,1.-uv.x)*smoothstep(0.,.05,uv.y)*smoothstep(0.,.05,1.-uv.y);
  h*=mix(1.,ed,.85);v*=mix(1.,ed,.85);
  gl_FragColor=vec4(h,v.x,v.y,s.r);
@@ -178,9 +179,9 @@ void main(){
  base=mix(base,uSand,sandF*.55);
  float lap=(texture2D(uS,uv+vec2(uTexel.x,0.)).r+texture2D(uS,uv-vec2(uTexel.x,0.)).r
   +texture2D(uS,uv+vec2(0.,uTexel.y)).r+texture2D(uS,uv-vec2(0.,uTexel.y)).r-4.*h0);
- float cau=max(0.,-lap)*uCau*38.;
+ float cau=min(1.6,max(0.,-lap)*26.)*uCau;
  base+=uSunC*cau*.22;
- float crest=clamp(hV*3.2+length(vv)*22.,0.,1.5);
+ float crest=clamp(max(hV,0.)*2.6+length(vv)*10.,0.,1.5);
  float foam=smoothstep(.72,1.15,crest)*(.35+.65*m1);
  base=mix(base,vec3(.92,.97,1.),foam*uFoam);
  float act=length(vv)*30.+max(0.,-lap)*30.+max(0.,h0)*1.2;
@@ -463,7 +464,7 @@ function fr(tms){
  var sub=2,dt=Math.min(.02,(1/60)/sub*S.speed);
  gl.useProgram(simP);bindQuad(simP);
  gl.uniform2f(U(simP,'uTexel'),1/simW,1/simH);
- gl.uniform1f(U(simP,'uWave'),Math.min(1.2,S.wave));
+ gl.uniform1f(U(simP,'uWave'),Math.min(1.,S.wave));
  gl.uniform1f(U(simP,'uDtv'),dt);
  gl.uniform1f(U(simP,'uAdv'),.45);
  gl.uniform1f(U(simP,'uSpd'),S.speed);
