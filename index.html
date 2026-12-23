@@ -199,7 +199,7 @@ void main(){
   +texture2D(uS,uv+vec2(0.,uTexel.y)).r+texture2D(uS,uv-vec2(0.,uTexel.y)).r-4.*h0);
  float cau=min(1.2,max(0.,-lap)*16.)*uCau;
  base+=uSunC*cau*.22;
- float crest=length(vv)*18.+max(h0,0.)*1.6;
+ float crest=abs(lap)*140.+max(h0,0.)*2.6;
  float foam=smoothstep(3.5,6.,crest)*(.25+.55*m1);
  base=mix(base,vec3(.92,.97,1.),foam*uFoam);
  float act=length(vv)*18.+max(0.,-lap)*18.+max(0.,h0)*1.2;
