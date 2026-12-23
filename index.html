@@ -138,8 +138,8 @@ void main(){
  v=mix(v,(texture2D(uS,uv-vec2(uTexel.x,0.)).gb+texture2D(uS,uv+vec2(uTexel.x,0.)).gb+texture2D(uS,uv-vec2(0.,uTexel.y)).gb+texture2D(uS,uv+vec2(0.,uTexel.y)).gb)*.25,.12);
  v*=uDampV;
  h=clamp(h,-.6,.6);
- float ed=smoothstep(0.,.1,uv.x)*smoothstep(0.,.1,1.-uv.x)*smoothstep(0.,.1,uv.y)*smoothstep(0.,.1,1.-uv.y);
- h*=mix(1.,ed,.7);v*=mix(1.,ed,.7);
+ float ed=smoothstep(0.,.3,uv.x)*smoothstep(0.,.3,1.-uv.x)*smoothstep(0.,.3,uv.y)*smoothstep(0.,.3,1.-uv.y);
+ h*=mix(1.,ed,.45);v*=mix(1.,ed,.45);
  gl_FragColor=vec4(h,v.x,v.y,s.r);
 }`;
 var FS_DRAW=`precision highp float;
