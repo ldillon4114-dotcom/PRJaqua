@@ -138,8 +138,8 @@ void main(){
  v=mix(v,(texture2D(uS,uv-vec2(uTexel.x,0.)).gb+texture2D(uS,uv+vec2(uTexel.x,0.)).gb+texture2D(uS,uv-vec2(0.,uTexel.y)).gb+texture2D(uS,uv+vec2(0.,uTexel.y)).gb)*.25,.12);
  v*=uDampV;
  h=clamp(h,-.6,.6);
- float ed=smoothstep(0.,.05,uv.x)*smoothstep(0.,.05,1.-uv.x)*smoothstep(0.,.05,uv.y)*smoothstep(0.,.05,1.-uv.y);
- h*=mix(1.,ed,.85);v*=mix(1.,ed,.85);
+ float ed=smoothstep(0.,.1,uv.x)*smoothstep(0.,.1,1.-uv.x)*smoothstep(0.,.1,uv.y)*smoothstep(0.,.1,1.-uv.y);
+ h*=mix(1.,ed,.7);v*=mix(1.,ed,.7);
  gl_FragColor=vec4(h,v.x,v.y,s.r);
 }`;
 var FS_DRAW=`precision highp float;
@@ -190,7 +190,7 @@ void main(){
  vec3 spec=uSunC*pow(sd,260.)*3.2*uSunI+uSunC*pow(sd,28.)*.26*uSunI+uSunC*pow(sd,6.)*.55*uSunI+uSunC*pow(sd,22.)*.5*uSunI;
  float sw=swell(uv,t)*uSwAmp;
  float swp=sw*1.7;
- float hV=h0+(swp>0.?pow(swp,1.45):swp*.8);
+ float hV=h0*.4+(swp>0.?pow(swp,1.45):swp*.8);
  float depthF=clamp(.5-hV*uTrans*3.1,0.,1.);
  vec3 base=mix(uShal,uDeep,depthF);
  float sandF=(1.-smoothstep(.05,.55,depthF))*uSandA;
