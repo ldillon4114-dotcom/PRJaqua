@@ -141,9 +141,10 @@ float vno(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
 float swell(vec2 uv,float t){
  vec2 p=uv*4.6;
- float f=sin(dot(p,vec2(8.2,4.4))+t*.6)*.55
-  + sin(dot(p,vec2(14.5,-8.1))+t*.46+1.7)*.32
-  + sin(dot(p,vec2(24.3,16.2))-t*.66+3.1)*.18;
+ float f=sin(dot(p,vec2(6.5,1.9))+t*.6)*.55
+  + sin(dot(p,vec2(11.8,-2.6))+t*.46+1.7)*.32
+  + sin(dot(p,vec2(19.4,3.1))-t*.66+3.1)*.18
+  + sin(dot(p,vec2(2.9,.8))+t*.28+4.2)*.30;
  f+=(vno(p*1.6+vec2(t*.12,t*.09))-.5)*.7;
  f+=(vno(p*3.8-vec2(t*.07,t*.11))-.5)*.35;
  return f;
@@ -175,7 +176,7 @@ void main(){
  float sw=swell(uv,t)*uSwAmp;
  float swp=sw*1.7;
  float hV=h0+(swp>0.?pow(swp,1.45):swp*.8);
- float depthF=clamp(.5-hV*uTrans*2.6,0.,1.);
+ float depthF=clamp(.5-hV*uTrans*3.1,0.,1.);
  vec3 base=mix(uShal,uDeep,depthF);
  float sandF=(1.-smoothstep(.05,.55,depthF))*uSandA;
  base=mix(base,uSand,sandF*.55);
@@ -204,6 +205,8 @@ void main(){
   col+=vec3(.3,.72,.75)*ray*.4*uUnder;
   col=mix(col,uDeep*2.2,.22*uUnder);
  }
+ float sheenN=pow(max(dot(normalize((uv-.5)*vec2(1.,.6)+vec2(1e-4)),normalize(uSunDir+vec2(1e-4))),0.),3.);
+ col+=uSunC*sheenN*.10;
  col*=1.-uRain*.22;
  vec2 vd=uv-.5;col*=1.-.2*pow(length(vd*vec2(1.05,1.))*1.32,2.3);
  col=col/(1.+col*.14);
