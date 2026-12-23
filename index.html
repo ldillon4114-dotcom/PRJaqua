@@ -81,7 +81,7 @@ void main(){
  float hd=texture2D(uS,uv-vec2(0.,uTexel.y)).r;
  float hu=texture2D(uS,uv+vec2(0.,uTexel.y)).r;
  float hW=h+((hl+hr+hd+hu)*.5-s.a-h)*uWave;
- hW=mix(hW,(hl+hr+hd+hu)*.25,.055);
+ hW=mix(hW,(hl+hr+hd+hu)*.25,.09);
  vec2 uvb=clamp(uv-v*uDtv,uTexel,1.-uTexel);
  float hA=texture2D(uS,uvb).r;
  h=mix(hW,hA,uAdv);
@@ -96,18 +96,18 @@ void main(){
  }
  np=bp;
  vec2 df=np-uv;float dl=length(df);vec2 dir=dl>1e-5?df/dl:vec2(0.);
- float sig=.055*uRip;
+ float sig=.075*uRip;
  float fall=exp(-dl*dl/(sig*sig));
  float fall2=exp(-dl*7.);
  float pr=uT[0].z,sgn=uT[0].w;
- v+=dir*(fall*.010+fall2*.0022)*pr*uSpd;
- v+=vec2(-dir.y,dir.x)*fall*.016*sgn*uVor*pr;
+ v+=dir*(fall*.006+fall2*.0016)*pr*uSpd;
+ v+=vec2(-dir.y,dir.x)*fall*.010*sgn*uVor*pr;
  v+=uDrag*fall2*.18;
- h-=fall*pr*.016*uWave;
+ h-=fall*pr*.007*uWave;
  for(int i=1;i<9;i++){
   if(i>uN-1)break;
   vec2 p=uT[i].xy;float d2=dot(uv-p,uv-p);
-  h-=exp(-d2/(sig*sig))*uT[i].z*.010;
+  h-=exp(-d2/(sig*sig))*uT[i].z*.005;
  }
  for(int i=0;i<6;i++){
   if(i>=uNE)break;
@@ -120,6 +120,7 @@ void main(){
  }
  v+=vec2(sin(uv.y*7.+uTime*.5),sin(uv.x*5.4-uTime*.4+1.7))*uAmb*.0001;
  float sp=length(v);if(sp>.25){v*=.25/sp;}
+ v=mix(v,(texture2D(uS,uv-vec2(uTexel.x,0.)).gb+texture2D(uS,uv+vec2(uTexel.x,0.)).gb+texture2D(uS,uv-vec2(0.,uTexel.y)).gb+texture2D(uS,uv+vec2(0.,uTexel.y)).gb)*.25,.12);
  v*=uDampV;
  h=clamp(h,-.9,.9);
  float ed=smoothstep(0.,.05,uv.x)*smoothstep(0.,.05,1.-uv.x)*smoothstep(0.,.05,uv.y)*smoothstep(0.,.05,1.-uv.y);
@@ -179,12 +180,12 @@ void main(){
  base=mix(base,uSand,sandF*.55);
  float lap=(texture2D(uS,uv+vec2(uTexel.x,0.)).r+texture2D(uS,uv-vec2(uTexel.x,0.)).r
   +texture2D(uS,uv+vec2(0.,uTexel.y)).r+texture2D(uS,uv-vec2(0.,uTexel.y)).r-4.*h0);
- float cau=min(1.6,max(0.,-lap)*26.)*uCau;
+ float cau=min(1.2,max(0.,-lap)*16.)*uCau;
  base+=uSunC*cau*.22;
  float crest=clamp(max(hV,0.)*2.6+length(vv)*10.,0.,1.5);
- float foam=smoothstep(.72,1.15,crest)*(.35+.65*m1);
+ float foam=smoothstep(.85,1.3,crest)*(.35+.65*m1);
  base=mix(base,vec3(.92,.97,1.),foam*uFoam);
- float act=length(vv)*30.+max(0.,-lap)*30.+max(0.,h0)*1.2;
+ float act=length(vv)*18.+max(0.,-lap)*18.+max(0.,h0)*1.2;
  float bio=clamp(act,0.,1.)*uGlow;
  base+=vec3(.12,.95,.8)*bio*(.25+.75*m2);
  vec3 col=base*(1.-fres)+sky*fres*uRefl+spec*fres*2.+spec*.35;
@@ -464,9 +465,9 @@ function fr(tms){
  var sub=2,dt=Math.min(.02,(1/60)/sub*S.speed);
  gl.useProgram(simP);bindQuad(simP);
  gl.uniform2f(U(simP,'uTexel'),1/simW,1/simH);
- gl.uniform1f(U(simP,'uWave'),Math.min(1.,S.wave));
+ gl.uniform1f(U(simP,'uWave'),Math.min(.9,S.wave*.85));
  gl.uniform1f(U(simP,'uDtv'),dt);
- gl.uniform1f(U(simP,'uAdv'),.45);
+ gl.uniform1f(U(simP,'uAdv'),.3);
  gl.uniform1f(U(simP,'uSpd'),S.speed);
  gl.uniform1f(U(simP,'uVor'),S.vor);
  gl.uniform1f(U(simP,'uRip'),S.rip);
