@@ -100,8 +100,8 @@ void main(){
  float fall=exp(-dl*dl/(sig*sig));
  float fall2=exp(-dl*7.);
  float pr=uT[0].z,sgn=uT[0].w;
- v+=dir*(fall*.0009+fall2*.0003)*pr*uSpd;
- v+=vec2(-dir.y,dir.x)*fall*.0013*sgn*uVor*pr;
+ v+=dir*(fall*.0005+fall2*.0002)*pr*uSpd;
+ v+=vec2(-dir.y,dir.x)*fall*.0007*sgn*uVor*pr;
  v+=uDrag*fall2*.06;
  h-=fall*pr*.002*uWave;
  for(int i=1;i<9;i++){
@@ -252,8 +252,12 @@ function pickFormat(w,h){
   if(ef||gl.getExtension('EXT_color_buffer_half_float'))cands.push({i:gl.RGBA16F,t:gl.HALF_FLOAT,lin:1});
  }else{
   var hf=gl.getExtension('OES_texture_half_float');
-  if(hf&&gl.getExtension('EXT_color_buffer_half_float'))cands.push({i:gl.RGBA,t:hf.HALF_FLOAT_OES,lin:!!gl.getExtension('OES_texture_half_float_linear')});
-  if(gl.getExtension('OES_texture_float'))cands.push({i:gl.RGBA,t:gl.FLOAT,lin:!!gl.getExtension('OES_texture_float_linear')});
+  var hcb=gl.getExtension('EXT_color_buffer_half_float');
+  var fl=gl.getExtension('OES_texture_float'),fll=gl.getExtension('OES_texture_float_linear');
+  if(hf&&hcb&&gl.getExtension('OES_texture_half_float_linear'))cands.push({i:gl.RGBA,t:hf.HALF_FLOAT_OES,lin:1});
+  if(fl&&fll)cands.push({i:gl.RGBA,t:gl.FLOAT,lin:1});
+  if(hf&&hcb)cands.push({i:gl.RGBA,t:hf.HALF_FLOAT_OES,lin:0});
+  if(fl)cands.push({i:gl.RGBA,t:gl.FLOAT,lin:0});
  }
  for(var k=0;k<cands.length;k++){
   var c=cands[k],tx=mkTex(w,h,c),fb=gl.createFramebuffer();
@@ -288,7 +292,7 @@ function rebuild(){
  var r=QUAL[qi].r,asp=innerWidth/innerHeight;
  if(asp>=1){simH=r;simW=Math.max(64,Math.min(768,Math.round(r*asp)));}
  else{simW=r;simH=Math.max(64,Math.min(768,Math.round(r/asp)));}
- if(!fmt){fmt=pickFormat(simW,simH);if(!fmt)fail();}
+ if(!fmt){fmt=pickFormat(simW,simH);if(!fmt)fail();console.log('AQUA fmt:',isGL2?'webgl2':'webgl1','lin',fmt.lin,'sim',simW+'x'+simH);}
  if(texs){texs.forEach(function(t){gl.deleteTexture(t)});fbs.forEach(function(f){gl.deleteFramebuffer(f)});}
  texs=[mkTex(simW,simH,fmt),mkTex(simW,simH,fmt)];
  fbs=texs.map(function(t){var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
