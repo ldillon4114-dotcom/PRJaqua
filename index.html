@@ -129,7 +129,7 @@ var FS_DRAW=`precision highp float;
 varying vec2 v_uv;
 uniform sampler2D uS;
 uniform vec2 uTexel;uniform vec2 uRes;
-uniform float uTime,uRefl,uTrans,uGlow,uUnder,uMoon,uRain,uSwAmp,uCau,uFoam,uSunI;
+uniform float uTime,uRefl,uTrans,uGlow,uUnder,uMoon,uRain,uSwAmp,uCau,uFoam,uSunI,uSandA;
 uniform vec3 uDeep,uShal,uSky,uSunC,uSand;
 uniform vec2 uSunDir;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
@@ -184,7 +184,7 @@ void main(){
  }
  if(uUnder>.01){
   vec2 p=uv-.5;float ang=atan(p.y,p.x);
-  float ray=pow(max(sin(ang*6.5+t*.28),0.),7.)*smoothstep(.95,.15,length(p));
+  float ray=pow(max(sin(ang*6.5+t*.28),0.),7.)*(1.-smoothstep(.15,.95,length(p)));
   col+=vec3(.3,.72,.75)*ray*.4*uUnder;
   col=mix(col,uDeep*2.2,.22*uUnder);
  }
