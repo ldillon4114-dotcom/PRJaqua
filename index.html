@@ -141,10 +141,11 @@ float vno(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
 float swell(vec2 uv,float t){
  vec2 p=uv*4.6;
- float f=sin(dot(p,vec2(6.5,1.9))+t*.6)*.55
-  + sin(dot(p,vec2(11.8,-2.6))+t*.46+1.7)*.32
+ float f=sin(dot(p,vec2(5.2,3.4))+t*.6)*.55
+  + sin(dot(p,vec2(9.8,-4.6))+t*.46+1.7)*.32
   + sin(dot(p,vec2(19.4,3.1))-t*.66+3.1)*.18
-  + sin(dot(p,vec2(2.2,1.6))+t*.28+4.2)*.18;
+  + sin(dot(p,vec2(2.2,1.6))+t*.28+4.2)*.18
+  + sin(dot(p,vec2(33.,9.))-t*.9+2.2)*.08;
  f+=(vno(p*1.6+vec2(t*.12,t*.09))-.5)*.7;
  f+=(vno(p*3.8-vec2(t*.07,t*.11))-.5)*.35;
  return f;
