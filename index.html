@@ -140,10 +140,10 @@ float vno(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);
  float a=hash(i),b=hash(i+vec2(1.,0.)),c=hash(i+vec2(0.,1.)),d=hash(i+vec2(1.,1.));
  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
 float swell(vec2 uv,float t){
- vec2 p=uv*2.2;
- float f=sin(dot(p,vec2(3.1,1.7))+t*.5)*.55
-  + sin(dot(p,vec2(5.7,-3.2))+t*.38+1.7)*.32
-  + sin(dot(p,vec2(9.4,6.2))-t*.55+3.1)*.18;
+ vec2 p=uv*4.6;
+ float f=sin(dot(p,vec2(8.2,4.4))+t*.6)*.55
+  + sin(dot(p,vec2(14.5,-8.1))+t*.46+1.7)*.32
+  + sin(dot(p,vec2(24.3,16.2))-t*.66+3.1)*.18;
  f+=(vno(p*1.6+vec2(t*.12,t*.09))-.5)*.7;
  f+=(vno(p*3.8-vec2(t*.07,t*.11))-.5)*.35;
  return f;
@@ -164,17 +164,17 @@ void main(){
  dsx*=uSwAmp;dsy*=uSwAmp;
  float nx=hx*26.+(m1-.5)*.10+(m2-.5)*.05;
  float ny=hy*26.+(vno(uv*160.+vec2(0.,t*.7))-.5)*.10+(vno(uv*310.+vec2(t*.6,0.))-.5)*.05;
- vec3 N=normalize(vec3(nx+dsx*uSwAmp*.22,ny+dsy*uSwAmp*.22,1.));
+ vec3 N=normalize(vec3(nx+dsx*uSwAmp*.45,ny+dsy*uSwAmp*.45,1.));
  vec3 V=normalize(vec3((uv-.5)*.62,1.0));
  vec3 R=reflect(-V,N);
  float fres=.028+.972*pow(1.-clamp(dot(N,V),0.,1.),5.);
  vec3 sky=mix(uSky*.45,uSky,clamp(R.z*.5+.55,0.,1.));
  vec3 sunD=normalize(vec3(uSunDir,.72));
  float sd=max(dot(R,sunD),0.);
- vec3 spec=uSunC*pow(sd,260.)*3.2*uSunI+uSunC*pow(sd,28.)*.16*uSunI;
+ vec3 spec=uSunC*pow(sd,260.)*3.2*uSunI+uSunC*pow(sd,28.)*.26*uSunI+uSunC*pow(sd,6.)*.06*uSunI;
  float sw=swell(uv,t)*uSwAmp;
  float swp=sw*1.7;
- float hV=h0+(swp>0.?pow(swp,1.35):swp*.8);
+ float hV=h0+(swp>0.?pow(swp,1.45):swp*.8);
  float depthF=clamp(.5-hV*uTrans*2.6,0.,1.);
  vec3 base=mix(uShal,uDeep,depthF);
  float sandF=(1.-smoothstep(.05,.55,depthF))*uSandA;
