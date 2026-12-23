@@ -183,7 +183,7 @@ void main(){
   +texture2D(uS,uv+vec2(0.,uTexel.y)).r+texture2D(uS,uv-vec2(0.,uTexel.y)).r-4.*h0);
  float cau=min(1.2,max(0.,-lap)*16.)*uCau;
  base+=uSunC*cau*.22;
- float crest=length(vv)*20.+max(hV,0.)*.8;
+ float crest=length(vv)*22.+max(h0,0.)*1.6;
  float foam=smoothstep(2.8,4.2,crest)*(.35+.65*m1);
  base=mix(base,vec3(.92,.97,1.),foam*uFoam);
  float act=length(vv)*18.+max(0.,-lap)*18.+max(0.,h0)*1.2;
@@ -192,7 +192,7 @@ void main(){
  vec3 col=base*(1.-fres)+sky*fres*uRefl+spec*fres*2.+spec*.35;
  float gl2=vno(uv*vec2(520.,420.)+vec2(t*1.6,-t*1.1));
  gl2=pow(max(gl2-.62,0.)*2.6,3.);
- col+=uSunC*gl2*(.3+.7*pow(sd,8.))*fres*uRefl*2.4;
+ col+=uSunC*gl2*(.3+.7*pow(sd,8.))*fres*uRefl*2.4*(1.-clamp(length(vv)*6.,0.,.75));
  if(uMoon>.01){
   float dm=(uv.x-.6)*6.5;
    float st=exp(-dm*dm)*pow(fres,1.6)*(.45+.55*m1);
