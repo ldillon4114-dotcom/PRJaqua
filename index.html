@@ -206,7 +206,7 @@ void main(){
   col=mix(col,uDeep*2.2,.22*uUnder);
  }
  float sheenN=pow(max(dot(normalize((uv-.5)*vec2(1.,.6)+vec2(1e-4)),normalize(uSunDir+vec2(1e-4))),0.),3.);
- col+=uSunC*sheenN*.10;
+ col+=uSunC*sheenN*.20;
  col*=1.-uRain*.22;
  vec2 vd=uv-.5;col*=1.-.2*pow(length(vd*vec2(1.05,1.))*1.32,2.3);
  col=col/(1.+col*.14);
