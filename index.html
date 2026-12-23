@@ -71,6 +71,7 @@ uniform int uN;
 uniform int uNE;
 uniform int uNG;
 uniform vec2 uDrag;
+uniform vec2 uTV[8];uniform float uTG;uniform vec4 uImp;
 vec2 nearSeg(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;float l2=max(dot(ab,ab),1e-7);float t=clamp(dot(p-a,ab)/l2,0.,1.);return a+ab*t;}
 void main(){
  vec2 uv=v_uv;
@@ -96,18 +97,22 @@ void main(){
  }
  np=bp;
  vec2 df=np-uv;float dl=length(df);vec2 dir=dl>1e-5?df/dl:vec2(0.);
- float sig=.075*uRip;
+ float sig=.105*uRip;
  float fall=exp(-dl*dl/(sig*sig));
- float fall2=exp(-dl*7.);
+ float fall2=exp(-dl*4.5);
  float pr=uT[0].z,sgn=uT[0].w;
- v+=dir*(fall*.0005+fall2*.0002)*pr*uSpd;
- v+=vec2(-dir.y,dir.x)*fall*.0007*sgn*uVor*pr;
- v+=uDrag*fall2*.06;
+ v+=dir*(fall*.0009+fall2*.0004)*pr*uSpd;
+ v+=vec2(-dir.y,dir.x)*(fall*.0013+fall2*.0005)*sgn*uVor*pr;
+ v+=uDrag*fall2*.13;
+ v+=dir*fall*.0032*uTG*pr*uSpd;
+ v+=vec2(-dir.y,dir.x)*fall*.0028*uTG*sgn;
+ h-=fall*pr*.005*uTG*uWave;
  h-=fall*pr*.002*uWave;
  for(int i=1;i<9;i++){
   if(i>uN-1)break;
   vec2 p=uT[i].xy;float d2=dot(uv-p,uv-p);
   h-=exp(-d2/(sig*sig))*uT[i].z*.0015;
+  v+=uTV[i]*exp(-d2/(sig*sig*2.2))*.09*max(uT[i].z,.45);
  }
  for(int i=0;i<6;i++){
   if(i>=uNE)break;
@@ -116,10 +121,17 @@ void main(){
   float R=(1.-exp(-e.z*6.))*.14*uRip;
   float d1=(r-R)*22.;
   float band=exp(-d1*d1)*(1.-e.z)*e.w;
-  h+=band*.16;
-  v+=(r>1e-5?(uv-e.xy)/r:vec2(0.))*band*.035;
+  h+=band*.22;
+  v+=(r>1e-5?(uv-e.xy)/r:vec2(0.))*band*.05;
  }
- v+=vec2(sin(uv.y*7.+uTime*.5),sin(uv.x*5.4-uTime*.4+1.7))*uAmb*.0001;
+ v+=vec2(sin(uv.y*7.+uTime*.5),sin(uv.x*5.4-uTime*.4+1.7))*uAmb*.0002;
+ v+=vec2(sin(uv.y*23.-uTime*.23),sin(uv.x*17.+uTime*.19+2.2))*.00014*uAmb;
+ h+=sin(uv.x*13.+uTime*.33)*sin(uv.y*10.-uTime*.27)*.0035*uAmb;
+ if(uImp.z>.001){
+  vec2 iv=uv-uImp.xy;float ir=length(iv);float ib=exp(-ir*ir/.02);float iag=clamp(uImp.w,0.,1.);
+  v+=(ir>1e-4?iv/ir:vec2(0.))*ib*uImp.z*.09*(1.-iag);
+  h+=ib*uImp.z*.3*(1.-iag);
+ }
  float sp=length(v);if(sp>.18){v*=.18/sp;}
  v=mix(v,(texture2D(uS,uv-vec2(uTexel.x,0.)).gb+texture2D(uS,uv+vec2(uTexel.x,0.)).gb+texture2D(uS,uv-vec2(0.,uTexel.y)).gb+texture2D(uS,uv+vec2(0.,uTexel.y)).gb)*.25,.12);
  v*=uDampV;
@@ -326,38 +338,50 @@ canvas.addEventListener('pointermove',function(e){var o=touches[e.pointerId];if(
 function endT(e){var o=touches[e.pointerId];if(!o)return;e.preventDefault();
  var hold=tNow-o.t0,n=Object.keys(touches).length;
  var str=.25+.1*n+Math.min(.4,hold*.3)+Math.min(.3,o.spd*.18);
- pushEvent(o.x,o.y,Math.min(.9,str));releaseSound(str);
+ var g=o.g||0;
+ if(g>.25){impV=[o.x,o.y,.7+g*1.1];impT=tNow;
+  pushEvent(o.x,o.y,Math.min(1.25,str*1.1+g*.4));
+  pushEvent(o.x,o.y,.85,.1);pushEvent(o.x,o.y,.65,.22);
+  releaseSound(str*1.3);
+ }else{
+  pushEvent(o.x,o.y,Math.min(.95,str));
+  pushEvent(o.x,o.y,str*.55,.09);
+  releaseSound(str);
+ }
  delete touches[e.pointerId];}
 canvas.addEventListener('pointerup',endT,{passive:false});
 canvas.addEventListener('pointercancel',endT,{passive:false});
-function pushEvent(x,y,str){evs.push({x:x,y:y,t0:tNow,str:str});if(evs.length>7)evs.shift();}
-var touchU=new Float32Array(32),evU=new Float32Array(24),EAu=new Float32Array(14),EBu=new Float32Array(14),ngG=0,uN=1,uNE=0,dragV=[0,0],maxSpd=0;
+function pushEvent(x,y,str,dl){evs.push({x:x,y:y,t0:tNow+(dl||0),str:str});if(evs.length>9)evs.shift();}
+var touchU=new Float32Array(32),evU=new Float32Array(24),EAu=new Float32Array(14),EBu=new Float32Array(14),ngG=0,uN=1,uNE=0,dragV=[0,0],maxSpd=0,TVu=new Float32Array(16),gathG=0,impV=[0,0,0],impT=-9;
 function buildTouch(){
  var ids=Object.keys(touches),n=Math.min(ids.length,7);
  touchU.fill(0);var press=0,cx=0,cy=0;
  maxSpd=0;
  for(var i=0;i<n;i++){var o=touches[ids[i]];o.press=Math.min(1,(tNow-o.t0)/.6);press+=o.press;cx+=o.x;cy+=o.y;if(o.spd>maxSpd)maxSpd=o.spd;}
  if(n>0){press/=n;cx/=n;cy/=n;}
- var sgn=1;
+ var sgn=1;gathG=0;
  if(n===1)sgn=touches[ids[0]].dir;
  else if(n>=2){var A=0;for(var i=0;i<n;i++){var a=touches[ids[i]],b=touches[ids[(i+1)%n]];A+=a.x*b.y-b.x*a.y;}sgn=A>0?1:-1;}
  touchU[0]=cx;touchU[1]=cy;touchU[2]=press;touchU[3]=sgn;
  var dvx=0,dvy=0;
  for(var i=0;i<n;i++){var o=touches[ids[i]];touchU[(i+1)*4]=o.x;touchU[(i+1)*4+1]=o.y;touchU[(i+1)*4+2]=o.press;
+  var vx=(o.x-o.px)*55,vy=(o.y-o.py)*55,vm=Math.hypot(vx,vy);if(vm>.3){vx*=.3/vm;vy*=.3/vm;}
+  TVu[(i+1)*2]=vx;TVu[(i+1)*2+1]=vy;
   dvx+=o.x-o.px;dvy+=o.y-o.py;o.px=o.x;o.py=o.y;}
  if(n>0){dragV=[dvx/n*60,dvy/n*60];}else{dragV=[0,0];}
  uN=n+1;
  EAu.fill(0);EBu.fill(0);ngG=0;
- if(n===1){var o=touches[ids[0]];EAu[0]=o.x;EAu[1]=o.y;EBu[0]=o.x;EBu[1]=o.y;ngG=1;}
+ if(n===1){var o=touches[ids[0]];o.acc*=.97;gathG=Math.min(1,Math.max(0,(Math.abs(o.acc)-1.2)*.45));o.g=gathG;EAu[0]=o.x;EAu[1]=o.y;EBu[0]=o.x;EBu[1]=o.y;ngG=1;}
  else if(n===2){var a=touches[ids[0]],b=touches[ids[1]];EAu[0]=a.x;EAu[1]=a.y;EBu[0]=b.x;EBu[1]=b.y;ngG=1;}
  else if(n>=3){for(var i=0;i<n;i++){var a=touches[ids[i]],b=touches[ids[(i+1)%n]];EAu[i*2]=a.x;EAu[i*2+1]=a.y;EBu[i*2]=b.x;EBu[i*2+1]=b.y;}ngG=n;}
 }
 function updEvents(){
  evs=evs.filter(function(e){return tNow-e.t0<1.1;});
  if(evs.length>6)evs=evs.slice(evs.length-6);
- evU.fill(0);
- for(var i=0;i<evs.length;i++){var e=evs[i];evU[i*4]=e.x;evU[i*4+1]=e.y;evU[i*4+2]=(tNow-e.t0)/1.1;evU[i*4+3]=e.str;}
- uNE=evs.length;
+ var k=0;
+ for(var i=0;i<evs.length;i++){var e=evs[i],age=(tNow-e.t0)/1.1;if(age<0)continue;
+  evU[k*4]=e.x;evU[k*4+1]=e.y;evU[k*4+2]=age;evU[k*4+3]=e.str;k++;}
+ uNE=k;
 }
 // ================= audio =================
 var AC=null,master,ambG,fxG,rainG,wG,wBP,mLP,wBuf,bubT=0;
@@ -495,6 +519,10 @@ function fr(tms){
  gl.uniform4fv(U(simP,'uT[0]'),touchU);
  gl.uniform4fv(U(simP,'uE[0]'),evU);
  gl.uniform2f(U(simP,'uDrag'),dragV[0],dragV[1]);
+ gl.uniform2fv(U(simP,'uTV[0]'),TVu);
+ gl.uniform1f(U(simP,'uTG'),gathG);
+ var ia=(tNow-impT)/.38,ion=ia>=0&&ia<1;
+ gl.uniform4f(U(simP,'uImp'),ion?impV[0]:0,ion?impV[1]:0,ion?impV[2]:0,ion?ia:1);
  for(var s2=0;s2<sub;s2++){
   gl.bindFramebuffer(gl.FRAMEBUFFER,fbs[1-ping]);
   gl.viewport(0,0,simW,simH);
