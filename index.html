@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>AQUA · Touch the Ocean</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2213%22 fill=%22%230b4a6b%22/%3E%3Ccircle cx=%2211%22 cy=%2212%22 r=%224%22 fill=%22%237fd8e8%22 opacity=%22.7%22/%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#04121d;color:#d8eef6;font-family:'Palatino Linotype',Palatino,Georgia,serif}
@@ -64,8 +65,11 @@ uniform vec2 uTexel;
 uniform float uWave,uDtv,uAdv,uSpd,uVor,uRip,uAmb,uTime,uDampH,uDampV;
 uniform vec4 uT[8];
 uniform vec4 uE[6];
+uniform vec2 uEA[7];
+uniform vec2 uEB[7];
 uniform int uN;
 uniform int uNE;
+uniform int uNG;
 uniform vec2 uDrag;
 vec2 nearSeg(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;float l2=max(dot(ab,ab),1e-7);float t=clamp(dot(p-a,ab)/l2,0.,1.);return a+ab*t;}
 void main(){
@@ -81,20 +85,15 @@ void main(){
  float hA=texture2D(uS,uvb).r;
  h=mix(hW,hA,uAdv);
  h*=uDampH;
- int n=uN-1;
  vec2 np=uv;
- if(n<=1){np=uT[1].xy;}
- else if(n==2){np=nearSeg(uv,uT[1].xy,uT[2].xy);}
- else{
-  float best=1e9;vec2 bp=uv;
-  for(int i=1;i<9;i++){
-   if(i>n)break;
-   vec2 a=uT[i].xy;int j=(i>=n)?1:i+1;vec2 b=uT[j].xy;
-   vec2 q=nearSeg(uv,a,b);float d2=dot(uv-q,uv-q);
-   if(d2<best){best=d2;bp=q;}
-  }
-  np=bp;
+ float best=1e9;vec2 bp=uv;
+ for(int i=0;i<7;i++){
+  if(i>=uNG)break;
+  vec2 q=nearSeg(uv,uEA[i],uEB[i]);
+  float d2=dot(uv-q,uv-q);
+  if(d2<best){best=d2;bp=q;}
  }
+ np=bp;
  vec2 df=np-uv;float dl=length(df);vec2 dir=dl>1e-5?df/dl:vec2(0.);
  float sig=.055*uRip;
  float fall=exp(-dl*dl/(sig*sig));
@@ -306,7 +305,7 @@ function endT(e){var o=touches[e.pointerId];if(!o)return;e.preventDefault();
 canvas.addEventListener('pointerup',endT,{passive:false});
 canvas.addEventListener('pointercancel',endT,{passive:false});
 function pushEvent(x,y,str){evs.push({x:x,y:y,t0:tNow,str:str});if(evs.length>7)evs.shift();}
-var touchU=new Float32Array(32),evU=new Float32Array(24),uN=1,uNE=0,dragV=[0,0],maxSpd=0;
+var touchU=new Float32Array(32),evU=new Float32Array(24),EAu=new Float32Array(14),EBu=new Float32Array(14),ngG=0,uN=1,uNE=0,dragV=[0,0],maxSpd=0;
 function buildTouch(){
  var ids=Object.keys(touches),n=Math.min(ids.length,7);
  touchU.fill(0);var press=0,cx=0,cy=0;
@@ -322,6 +321,10 @@ function buildTouch(){
   dvx+=o.x-o.px;dvy+=o.y-o.py;o.px=o.x;o.py=o.y;}
  if(n>0){dragV=[dvx/n*60,dvy/n*60];}else{dragV=[0,0];}
  uN=n+1;
+ EAu.fill(0);EBu.fill(0);ngG=0;
+ if(n===1){var o=touches[ids[0]];EAu[0]=o.x;EAu[1]=o.y;EBu[0]=o.x;EBu[1]=o.y;ngG=1;}
+ else if(n===2){var a=touches[ids[0]],b=touches[ids[1]];EAu[0]=a.x;EAu[1]=a.y;EBu[0]=b.x;EBu[1]=b.y;ngG=1;}
+ else if(n>=3){for(var i=0;i<n;i++){var a=touches[ids[i]],b=touches[ids[(i+1)%n]];EAu[i*2]=a.x;EAu[i*2+1]=a.y;EBu[i*2]=b.x;EBu[i*2+1]=b.y;}ngG=n;}
 }
 function updEvents(){
  evs=evs.filter(function(e){return tNow-e.t0<1.1;});
@@ -460,6 +463,9 @@ function fr(tms){
  gl.uniform1f(U(simP,'uDampV'),.994);
  gl.uniform1i(U(simP,'uN'),uN);
  gl.uniform1i(U(simP,'uNE'),uNE);
+ gl.uniform1i(U(simP,'uNG'),ngG);
+ gl.uniform2fv(U(simP,'uEA[0]'),EAu);
+ gl.uniform2fv(U(simP,'uEB[0]'),EBu);
  gl.uniform4fv(U(simP,'uT[0]'),touchU);
  gl.uniform4fv(U(simP,'uE[0]'),evU);
  gl.uniform2f(U(simP,'uDrag'),dragV[0],dragV[1]);
