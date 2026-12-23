@@ -139,6 +139,7 @@ float vno(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);
 float swell(vec2 uv,float t){
  return (sin(uv.x*7.3+t*.62)+sin(uv.y*5.7-t*.47+2.1))*.5
   + sin(dot(uv,vec2(2.9,4.1))+t*.33)*.6
+  + sin(dot(uv,vec2(6.1,-3.3))+t*.44+1.3)*.35
   + (vno(uv*3.2+vec2(t*.1,t*.07))-.5)*.8;
 }
 void main(){
@@ -146,16 +147,17 @@ void main(){
  vec4 s=texture2D(uS,uv);
  float h0=s.r;vec2 vv=s.gb;
  float t=uTime;
- float e=1./(uRes.y*.5);
- float hx=(texture2D(uS,uv+vec2(e,0.)).r-texture2D(uS,uv-vec2(e,0.)).r);
- float hy=(texture2D(uS,uv+vec2(0.,e)).r-texture2D(uS,uv-vec2(0.,e)).r);
- float sx=(swell(uv+vec2(e,0.),t)-swell(uv-vec2(e,0.),t))*.5*uSwAmp;
- float sy=(swell(uv+vec2(0.,e),t)-swell(uv-vec2(0.,e),t))*.5*uSwAmp;
+ float gs=max(1./(uRes.y*.5),uTexel.x*1.5);
+ float hx=(texture2D(uS,uv+vec2(gs,0.)).r-texture2D(uS,uv-vec2(gs,0.)).r);
+ float hy=(texture2D(uS,uv+vec2(0.,gs)).r-texture2D(uS,uv-vec2(0.,gs)).r);
  float m1=vno(uv*160.+vec2(t*.7,-t*.5));
  float m2=vno(uv*310.+vec2(-t*.9,t*.6));
- float nx=hx*22.+sx*30.+(m1-.5)*.06+(m2-.5)*.03;
- float ny=hy*22.+sy*30.+(vno(uv*160.+vec2(0.,t*.7))-.5)*.06+(vno(uv*310.+vec2(t*.6,0.))-.5)*.03;
- vec3 N=normalize(vec3(nx,ny,1.));
+ float c1=cos(uv.x*7.3+t*.62),c2=cos(uv.y*5.7-t*.47+2.1),c3=cos(dot(uv,vec2(2.9,4.1))+t*.33),c4=cos(dot(uv,vec2(6.1,-3.3))+t*.44+1.3);
+ float dsx=3.65*c1+1.74*c3+2.135*c4;
+ float dsy=2.85*c2+2.46*c3-1.155*c4;
+ float nx=hx*26.+(m1-.5)*.10+(m2-.5)*.05;
+ float ny=hy*26.+(vno(uv*160.+vec2(0.,t*.7))-.5)*.10+(vno(uv*310.+vec2(t*.6,0.))-.5)*.05;
+ vec3 N=normalize(vec3(nx+dsx*uSwAmp*.22,ny+dsy*uSwAmp*.22,1.));
  vec3 V=normalize(vec3((uv-.5)*.62,1.0));
  vec3 R=reflect(-V,N);
  float fres=.028+.972*pow(1.-clamp(dot(N,V),0.,1.),5.);
@@ -163,7 +165,8 @@ void main(){
  vec3 sunD=normalize(vec3(uSunDir,.72));
  float sd=max(dot(R,sunD),0.);
  vec3 spec=uSunC*pow(sd,260.)*3.2*uSunI+uSunC*pow(sd,28.)*.16*uSunI;
- float depthF=clamp(.5-h0*uTrans*2.6,0.,1.);
+ float hV=h0+sw*1.4;
+ float depthF=clamp(.5-hV*uTrans*2.6,0.,1.);
  vec3 base=mix(uShal,uDeep,depthF);
  float sandF=(1.-smoothstep(.05,.55,depthF))*uSandA;
  base=mix(base,uSand,sandF*.55);
@@ -171,7 +174,7 @@ void main(){
   +texture2D(uS,uv+vec2(0.,uTexel.y)).r+texture2D(uS,uv-vec2(0.,uTexel.y)).r-4.*h0);
  float cau=max(0.,-lap)*uCau*38.;
  base+=uSunC*cau*.22;
- float crest=clamp(h0*3.2+length(vv)*22.,0.,1.5);
+ float crest=clamp(hV*3.2+length(vv)*22.,0.,1.5);
  float foam=smoothstep(.72,1.15,crest)*(.35+.65*m1);
  base=mix(base,vec3(.92,.97,1.),foam*uFoam);
  float act=length(vv)*30.+max(0.,-lap)*30.+max(0.,h0)*1.2;
@@ -491,7 +494,7 @@ function fr(tms){
  gl.uniform1f(U(drawP,'uUnder'),ENVcur.under);
  gl.uniform1f(U(drawP,'uMoon'),ENVcur.moon);
  gl.uniform1f(U(drawP,'uRain'),ENVcur.rain);
- gl.uniform1f(U(drawP,'uSwAmp'),.05+ENVcur.sw*.12);
+ gl.uniform1f(U(drawP,'uSwAmp'),.09+ENVcur.sw*.17);
  gl.uniform1f(U(drawP,'uCau'),ENVcur.cau);
  gl.uniform1f(U(drawP,'uFoam'),ENVcur.foam);
  gl.uniform1f(U(drawP,'uSunI'),1);
