@@ -146,8 +146,8 @@ float swell(vec2 uv,float t){
   + sin(dot(p,vec2(19.4,3.1))-t*.66+3.1)*.18
   + sin(dot(p,vec2(2.2,1.6))+t*.28+4.2)*.18
   + sin(dot(p,vec2(33.,9.))-t*.9+2.2)*.08;
- f+=(vno(p*1.6+vec2(t*.12,t*.09))-.5)*.3;
- f+=(vno(p*3.8-vec2(t*.07,t*.11))-.5)*.15;
+ f+=(vno(p*1.6+vec2(t*.12,t*.09))-.5)*.12;
+ f+=(vno(p*3.8-vec2(t*.07,t*.11))-.5)*.06;
  return f;
 }
 void main(){
@@ -173,7 +173,7 @@ void main(){
  vec3 sky=mix(uSky*.45,uSky,clamp(R.z*.5+.55,0.,1.));
  vec3 sunD=normalize(vec3(uSunDir*.4,1.5));
  float sd=max(dot(R,sunD),0.);
- vec3 spec=uSunC*pow(sd,260.)*3.2*uSunI+uSunC*pow(sd,28.)*.26*uSunI+uSunC*pow(sd,6.)*.06*uSunI;
+ vec3 spec=uSunC*pow(sd,260.)*3.2*uSunI+uSunC*pow(sd,28.)*.26*uSunI+uSunC*pow(sd,6.)*.55*uSunI+uSunC*pow(sd,22.)*.5*uSunI;
  float sw=swell(uv,t)*uSwAmp;
  float swp=sw*1.7;
  float hV=h0+(swp>0.?pow(swp,1.45):swp*.8);
@@ -191,7 +191,7 @@ void main(){
  float act=length(vv)*18.+max(0.,-lap)*18.+max(0.,h0)*1.2;
  float bio=clamp(act,0.,1.)*uGlow;
  base+=vec3(.12,.95,.8)*bio*(.25+.75*m2);
- base*=1.+clamp(dot(N,sunD),-1.,1.)*.32;
+ base*=1.+clamp(dot(N,sunD),-1.,1.)*.42;
  vec3 col=base*(1.-fres)+sky*fres*uRefl+spec*fres*2.+spec*.35;
  float gl2=vno(uv*vec2(520.,420.)+vec2(t*1.6,-t*1.1));
  gl2=pow(max(gl2-.62,0.)*2.6,3.);
