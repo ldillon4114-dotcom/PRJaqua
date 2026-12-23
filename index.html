@@ -118,9 +118,11 @@ void main(){
   if(i>=uNE)break;
   vec4 e=uE[i];
   float r=length(uv-e.xy);
-  float R=(1.-exp(-e.z*6.))*.14*uRip;
-  float d1=(r-R)*22.;
-  float band=exp(-d1*d1)*(1.-e.z)*e.w;
+  float sE=e.w<0.?-1.:1.;
+  float st_=abs(e.w);
+  float R=(1.-exp(-e.z*2.4))*(sE>0.?1.15:.14)*uRip;
+  float d1=(r-R)*14.;
+  float band=exp(-d1*d1)*(1.-e.z)*st_*exp(-r*(sE>0.?.85:3.));
   h+=band*.22;
   v+=(r>1e-5?(uv-e.xy)/r:vec2(0.))*band*.05;
  }
@@ -376,10 +378,10 @@ function buildTouch(){
  else if(n>=3){for(var i=0;i<n;i++){var a=touches[ids[i]],b=touches[ids[(i+1)%n]];EAu[i*2]=a.x;EAu[i*2+1]=a.y;EBu[i*2]=b.x;EBu[i*2+1]=b.y;}ngG=n;}
 }
 function updEvents(){
- evs=evs.filter(function(e){return tNow-e.t0<1.1;});
+ evs=evs.filter(function(e){return tNow-e.t0<1.7;});
  if(evs.length>6)evs=evs.slice(evs.length-6);
  var k=0;
- for(var i=0;i<evs.length;i++){var e=evs[i],age=(tNow-e.t0)/1.1;if(age<0)continue;
+ for(var i=0;i<evs.length;i++){var e=evs[i],age=(tNow-e.t0)/1.7;if(age<0)continue;
   evU[k*4]=e.x;evU[k*4+1]=e.y;evU[k*4+2]=age;evU[k*4+3]=e.str;k++;}
  uNE=k;
 }
@@ -497,7 +499,7 @@ function fr(tms){
  if(hidden)return;
  tNow=tms/1000;
  buildTouch();updEvents();
- if(ENVcur.rain&&Math.random()<.05)pushEvent(Math.random(),Math.random(),.2+Math.random()*.15);
+ if(ENVcur.rain&&Math.random()<.05)pushEvent(Math.random(),Math.random(),-(.2+Math.random()*.15));
  var sub=2,dt=Math.min(.02,(1/60)/sub*S.speed);
  gl.useProgram(simP);bindQuad(simP);
  gl.uniform2f(U(simP,'uTexel'),1/simW,1/simH);
