@@ -114,7 +114,8 @@ void main(){
   vec4 e=uE[i];
   float r=length(uv-e.xy);
   float R=e.z*.55*uRip;
-  float band=exp(-pow((r-R)*16.,2.))*(1.-e.z)*e.w;
+  float d1=(r-R)*16.;
+  float band=exp(-d1*d1)*(1.-e.z)*e.w;
   h+=band*.5;
   v+=(r>1e-5?(uv-e.xy)/r:vec2(0.))*band*.2;
  }
@@ -193,7 +194,8 @@ void main(){
  gl2=pow(max(gl2-.62,0.)*2.6,3.);
  col+=uSunC*gl2*(.3+.7*pow(sd,8.))*fres*uRefl*2.4;
  if(uMoon>.01){
-  float st=exp(-pow((uv.x-.6)*6.5,2.))*pow(fres,1.6)*(.45+.55*m1);
+  float dm=(uv.x-.6)*6.5;
+   float st=exp(-dm*dm)*pow(fres,1.6)*(.45+.55*m1);
   col+=uSunC*st*1.4*uMoon;
  }
  if(uUnder>.01){
