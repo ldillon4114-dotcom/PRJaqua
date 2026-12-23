@@ -190,6 +190,7 @@ void main(){
  float act=length(vv)*18.+max(0.,-lap)*18.+max(0.,h0)*1.2;
  float bio=clamp(act,0.,1.)*uGlow;
  base+=vec3(.12,.95,.8)*bio*(.25+.75*m2);
+ base*=1.+clamp(dot(N,sunD),-1.,1.)*.32;
  vec3 col=base*(1.-fres)+sky*fres*uRefl+spec*fres*2.+spec*.35;
  float gl2=vno(uv*vec2(520.,420.)+vec2(t*1.6,-t*1.1));
  gl2=pow(max(gl2-.62,0.)*2.6,3.);
@@ -206,7 +207,7 @@ void main(){
   col=mix(col,uDeep*2.2,.22*uUnder);
  }
  float sheenN=pow(max(dot(normalize((uv-.5)*vec2(1.,.6)+vec2(1e-4)),normalize(uSunDir+vec2(1e-4))),0.),3.);
- col+=uSunC*sheenN*.20;
+ col+=uSunC*sheenN*.30;
  col*=1.-uRain*.22;
  vec2 vd=uv-.5;col*=1.-.2*pow(length(vd*vec2(1.05,1.))*1.32,2.3);
  col=col/(1.+col*.14);
