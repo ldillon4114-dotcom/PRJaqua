@@ -113,8 +113,8 @@ void main(){
   if(i>=uNE)break;
   vec4 e=uE[i];
   float r=length(uv-e.xy);
-  float R=e.z*.55*uRip;
-  float d1=(r-R)*16.;
+  float R=(1.-exp(-e.z*6.))*.14*uRip;
+  float d1=(r-R)*22.;
   float band=exp(-d1*d1)*(1.-e.z)*e.w;
   h+=band*.22;
   v+=(r>1e-5?(uv-e.xy)/r:vec2(0.))*band*.06;
@@ -183,8 +183,8 @@ void main(){
   +texture2D(uS,uv+vec2(0.,uTexel.y)).r+texture2D(uS,uv-vec2(0.,uTexel.y)).r-4.*h0);
  float cau=min(1.2,max(0.,-lap)*16.)*uCau;
  base+=uSunC*cau*.22;
- float crest=length(vv)*14.+max(hV,0.)*1.2;
- float foam=smoothstep(1.05,1.7,crest)*(.35+.65*m1);
+ float crest=length(vv)*20.+max(hV,0.)*.8;
+ float foam=smoothstep(2.8,4.2,crest)*(.35+.65*m1);
  base=mix(base,vec3(.92,.97,1.),foam*uFoam);
  float act=length(vv)*18.+max(0.,-lap)*18.+max(0.,h0)*1.2;
  float bio=clamp(act,0.,1.)*uGlow;
